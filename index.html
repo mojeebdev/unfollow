@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>X Unfollow Script Generator — @mojeebeth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0a0a0f;
+    --surface: #111118;
+    --card:    #16161f;
+    --border:  #252535;
+    --accent:  #e8ff3e;
+    --accent2: #3effc8;
+    --danger:  #ff4545;
+    --warn:    #ffb340;
+    --text:    #e8e8f0;
+    --muted:   #7070a0;
+    --radius:  10px;
+    --mono:    'Space Mono', monospace;
+    --sans:    'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    opacity: .025;
+    pointer-events: none;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 128px;
+  }
+
+  .wrap { max-width: 840px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+
+  .logo-line { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+
+  .logo-dot {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(232,255,62,.6); }
+    50%      { box-shadow: 0 0 0 8px rgba(232,255,62,0); }
+  }
+
+  .logo-label { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+
+  h1 { font-size: clamp(28px,6vw,48px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+
+  .tagline { margin-top: 10px; color: var(--muted); font-size: 15px; font-family: var(--mono); }
+
+  /* ── Banners ── */
+  .warn-banner {
+    background: rgba(255,69,69,.08);
+    border: 1px solid rgba(255,69,69,.35);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 28px 0 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #ff9090;
+    line-height: 1.7;
+  }
+  .warn-banner strong { color: var(--danger); }
+
+  .privacy-banner {
+    background: rgba(62,255,200,.06);
+    border: 1px solid rgba(62,255,200,.25);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #a0ffe0;
+    line-height: 1.7;
+  }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  section { margin-bottom: 36px; }
+
+  /* ── Archive accordion ── */
+  .archive-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .archive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s, background .2s;
+  }
+  .archive-header:hover { background: rgba(255,255,255,.02); }
+  .archive-header.open  { border-bottom-color: var(--border); }
+
+  .archive-header-left { display: flex; align-items: center; gap: 12px; }
+
+  .archive-icon {
+    background: rgba(232,255,62,.12);
+    color: var(--accent);
+    border-radius: 6px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .archive-title-text { font-size: 14px; font-weight: 600; }
+  .archive-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .chevron { color: var(--muted); font-size: 13px; transition: transform .25s; }
+  .archive-header.open .chevron { transform: rotate(180deg); }
+
+  .archive-body { display: none; padding: 20px; }
+  .archive-body.open { display: block; }
+
+  .archive-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+  .archive-step {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .archive-step-num {
+    background: var(--accent);
+    color: #000;
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; font-family: var(--mono);
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .archive-step-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .archive-step-text code {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+  }
+
+  .archive-notices { display: flex; flex-direction: column; gap: 8px; }
+
+  .notice {
+    display: flex; align-items: flex-start; gap: 10px;
+    border-radius: 8px; padding: 11px 14px;
+    font-family: var(--mono); font-size: 11px; line-height: 1.6;
+  }
+  .notice.warn  { background: rgba(255,179,64,.07); border: 1px solid rgba(255,179,64,.25); color: #ffd080; }
+  .notice.info  { background: rgba(62,255,200,.05); border: 1px solid rgba(62,255,200,.2);  color: #a0ffe0; }
+  .notice-icon  { flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+
+  /* ── Upload ── */
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .upload-grid { grid-template-columns: 1fr; } }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+    background: var(--card);
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); background: rgba(232,255,62,.04); }
+  .drop-zone.loaded  { border-color: var(--accent2); background: rgba(62,255,200,.05); }
+  .drop-zone.shake   { animation: shake .4s ease; border-color: var(--danger) !important; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-8px); }
+    40%     { transform: translateX(8px); }
+    60%     { transform: translateX(-6px); }
+    80%     { transform: translateX(6px); }
+  }
+
+  .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .drop-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .drop-label { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .drop-label strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; }
+  .drop-status { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--accent2); min-height: 16px; }
+  .drop-status.err { color: var(--danger); }
+
+  /* ── Error modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.72);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--danger);
+    border-radius: 14px;
+    padding: 30px;
+    max-width: 440px;
+    width: 100%;
+    animation: popIn .2s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(.9); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+  }
+
+  .modal-icon  { font-size: 32px; margin-bottom: 12px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 10px; color: var(--danger); }
+  .modal-msg   { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 22px; }
+
+  .modal-close {
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    width: 100%;
+    transition: opacity .15s;
+  }
+  .modal-close:hover { opacity: .85; }
+
+  /* ── Stats ── */
+  #stats-section { display: none; margin-bottom: 28px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; text-align: center; }
+  .stat-card.h1 { border-color: var(--accent); }
+  .stat-card.h2 { border-color: rgba(62,255,200,.4); }
+  .stat-card.h3 { border-color: rgba(255,69,69,.4); }
+
+  .stat-num { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-card.h1 .stat-num { color: var(--accent); }
+  .stat-card.h2 .stat-num { color: var(--accent2); }
+  .stat-card.h3 .stat-num { color: var(--danger); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 6px; font-family: var(--mono); }
+
+  .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; max-height: 280px; overflow-y: auto; }
+  .table-wrap::-webkit-scrollbar { width: 6px; }
+  .table-wrap::-webkit-scrollbar-track { background: var(--card); }
+  .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  th { background: var(--surface); color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 10px 14px; text-align: left; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 14px; border-bottom: 1px solid rgba(37,37,53,.5); color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td a { color: var(--accent2); text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+
+  /* ── Config ── */
+  #config-section { display: none; margin-bottom: 28px; }
+
+  .config-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+
+  .checkbox-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: rgba(232,255,62,.04);
+    border: 1px solid rgba(232,255,62,.15);
+    border-radius: var(--radius);
+    padding: 16px; cursor: pointer; margin-bottom: 20px;
+    transition: background .2s;
+  }
+  .checkbox-row:hover { background: rgba(232,255,62,.07); }
+  .checkbox-row input[type="checkbox"] { display: none; }
+
+  .custom-check { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; transition: border-color .2s, background .2s; }
+  .checkbox-row:has(input:checked) .custom-check { border-color: var(--accent); background: var(--accent); }
+  .check-icon { font-size: 11px; color: #000; display: none; }
+  .checkbox-row:has(input:checked) .check-icon { display: block; }
+
+  .check-text { font-size: 14px; color: var(--text); }
+  .check-text small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; font-family: var(--mono); line-height: 1.5; }
+
+  .config-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .config-row:last-child { margin-bottom: 0; }
+
+  .config-label { font-family: var(--mono); font-size: 13px; color: var(--text); flex: 0 0 180px; }
+  .config-label small { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 8px 12px;
+    width: 100px;
+    transition: border-color .2s;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type="number"]:focus { outline: none; border-color: var(--accent); }
+
+  /* ── Exclude list ── */
+  .exclude-wrap { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  .exclude-label { font-family: var(--mono); font-size: 13px; color: var(--text); margin-bottom: 8px; }
+  .exclude-label small { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.6; font-weight: 400; }
+
+  textarea#exclude-input {
+    width: 100%; min-height: 90px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 12px;
+    resize: vertical;
+    line-height: 1.6;
+    transition: border-color .2s;
+  }
+  textarea#exclude-input::placeholder { color: var(--muted); }
+  textarea#exclude-input:focus { outline: none; border-color: var(--accent); }
+
+  .exclude-count { margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--muted); min-height: 16px; }
+  .exclude-count em { color: var(--accent2); font-style: normal; }
+
+  /* ── Download ── */
+  #download-section { display: none; margin-bottom: 48px; }
+
+  .dl-grid { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+  @media (max-width: 540px) { .dl-grid { grid-template-columns: 1fr; } }
+
+  .dl-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 18px;
+    background: var(--accent); color: #0a0a0f;
+    border: none; border-radius: var(--radius);
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: .04em;
+    transition: transform .1s, box-shadow .2s;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  .dl-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,255,62,.25); }
+  .dl-btn:active { transform: translateY(0); }
+
+  .dl-pkg-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 18px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    cursor: pointer; text-transform: uppercase; letter-spacing: .05em;
+    white-space: nowrap;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .dl-pkg-btn:hover { border-color: var(--accent2); color: var(--accent2); background: rgba(62,255,200,.05); }
+
+  .pkg-note {
+    grid-column: 1 / -1;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .pkg-note code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; color: var(--accent2); font-size: 10px; }
+
+  /* ── Run instructions ── */
+  .instructions {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px; margin-top: 16px;
+    font-family: var(--mono); font-size: 12px; line-height: 1.8; color: var(--muted);
+  }
+  .instructions strong { color: var(--text); }
+  .instructions code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; color: var(--accent2); font-size: 11px; }
+  .run-step { display: flex; gap: 12px; margin-bottom: 10px; }
+  .run-step-num { background: var(--accent); color: #000; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+
+  /* ── OS Tabs ── */
+  .os-tabs { display: flex; gap: 6px; margin-bottom: 0; }
+
+  .os-tab {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+    padding: 7px 14px; border-radius: 6px 6px 0 0;
+    border: 1px solid var(--border); border-bottom: none;
+    background: var(--surface); color: var(--muted);
+    cursor: pointer; transition: background .15s, color .15s;
+    text-transform: uppercase;
+  }
+  .os-tab:hover { color: var(--text); background: var(--card); }
+  .os-tab.active { background: var(--card); color: var(--accent); border-color: var(--border); }
+
+  .os-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0 6px 6px 6px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .os-panel.active { display: block; }
+
+  .os-cmd {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    word-break: break-all;
+    line-height: 1.7;
+    margin: 8px 0 4px;
+    position: relative;
+    padding-right: 68px;
+  }
+
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--border); border: none; border-radius: 4px;
+    color: var(--muted); font-family: var(--mono); font-size: 10px;
+    padding: 3px 8px; cursor: pointer; transition: background .15s, color .15s;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .copy-btn:hover { background: var(--accent); color: #000; }
+  .copy-btn.copied { background: var(--accent2); color: #000; }
+
+  .os-note { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 6px; }
+
+  .kill-warn {
+    background: rgba(255,69,69,.08);
+    border: 1px solid rgba(255,69,69,.25);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: var(--mono); font-size: 11px; color: #ff9090;
+    line-height: 1.6; margin-bottom: 10px;
+  }
+
+  .login-reminder {
+    background: rgba(255,179,64,.07);
+    border: 1px solid rgba(255,179,64,.3);
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-family: var(--mono); font-size: 12px; color: #ffd080;
+    line-height: 1.7; margin: 14px 0;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .login-reminder-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ── Footer ── */
+  footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 20px; }
+
+  .footer-warn { background: rgba(255,69,69,.06); border: 1px solid rgba(255,69,69,.2); border-radius: var(--radius); padding: 14px 18px; font-family: var(--mono); font-size: 11px; color: #ff9090; line-height: 1.7; margin-bottom: 16px; }
+
+  .footer-credits { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
+  .footer-credits a { color: var(--accent); text-decoration: none; }
+
+  .inline-code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-family: var(--mono); font-size: 11px; color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- ── ERROR MODAL ── -->
+<div class="modal-overlay" id="error-modal">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">Wrong File</div>
+    <div class="modal-msg" id="modal-msg">Please check the file and try again.</div>
+    <button class="modal-close" onclick="closeModal()">Got it — try again</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-line">
+      <div class="logo-dot"></div>
+      <span class="logo-label">X / Twitter Tooling · Built by @mojeebeth</span>
+    </div>
+    <h1>Unfollow<br/><span>Non-Followers.</span></h1>
+    <p class="tagline">// Upload archive → get a personalized script. Zero data leaves your device.</p>
+  </header>
+
+  <!-- BANNERS -->
+  <div class="warn-banner">
+    <strong>⚠️ DISCLAIMER:</strong> X's Platform Manipulation &amp; Spam Policy prohibits bulk/automated actions including follow-churn. Mass unfollowing — even with delays — can trigger temp blocks (24–72h), visibility restrictions, or account suspension. No official per-day limit, but community safe practice is <strong>≤ 100–150/day</strong>, spaced 25–30s+. <strong>Use slowly. Use at your own risk. I am not responsible for any account issues.</strong>
+  </div>
+
+  <div class="privacy-banner">
+    🔒 <strong>100% LOCAL:</strong> Your archive files are parsed entirely in your browser. They are <strong>never uploaded, transmitted, stored, or tracked anywhere</strong>. The generated script is a plain-text .js file — no server, no database, no data collection.
+  </div>
+
+  <!-- ══════════════════════════════════════
+       STEP 0 — GET YOUR X ARCHIVE
+  ══════════════════════════════════════ -->
+  <section>
+    <div class="section-title">Step 0 — Get Your X Archive</div>
+
+    <div class="archive-card">
+      <div class="archive-header" id="archive-header" onclick="toggleArchive()">
+        <div class="archive-header-left">
+          <div class="archive-icon">📦</div>
+          <div>
+            <div class="archive-title-text">How to request your X data archive</div>
+            <div class="archive-sub">Takes up to 24 hours · Skip if you already have your files</div>
+          </div>
+        </div>
+        <div class="chevron" id="chevron">▼</div>
+      </div>
+
+      <div class="archive-body" id="archive-body">
+
+        <div class="archive-steps">
+          <div class="archive-step">
+            <div class="archive-step-num">1</div>
+            <div class="archive-step-text">
+              On X (desktop or mobile), click your <strong>profile picture / avatar</strong> in the sidebar or navigation to open the account menu.
+            </div>
+          </div>
+          <div class="archive-step">
+            <div class="archive-step-num">2</div>
+            <div class="archive-step-text">
+              Go to <strong>Settings and Privacy</strong>.
+            </div>
+          </div>
+          <div class="archive-step">
+            <div class="archive-step-num">3</div>
+            <div class="archive-step-text">
+              Under <strong>Your Account</strong>, tap <strong>"Download an archive of your data"</strong>.
+            </div>
+          </div>
+          <div class="archive-step">
+            <div class="archive-step-num">4</div>
+            <div class="archive-step-text">
+              X may prompt you to re-verify your identity (password + 2FA). Confirm to submit the request. X will now generate your archive in the background.
+            </div>
+          </div>
+          <div class="archive-step">
+            <div class="archive-step-num">5</div>
+            <div class="archive-step-text">
+              When ready, X sends an <strong>in-app notification</strong>. Go back to the same page and click <strong>"Download archive"</strong>. Unzip it — then find <code>data/following.js</code> and <code>data/follower.js</code> for Step 1 below.
+            </div>
+          </div>
+        </div>
+
+        <div class="archive-notices">
+          <div class="notice warn">
+            <div class="notice-icon">⏳</div>
+            <div><strong>Takes up to 24 hours.</strong> X generates archives in the background. You'll receive an in-app notification when yours is ready — come back here then and continue from Step 1.</div>
+          </div>
+          <div class="notice warn">
+            <div class="notice-icon">⚡</div>
+            <div><strong>Download link expires in ~10 days.</strong> After the notification, the download link is only available for roughly 10 days before it disappears. Unzip and save your archive promptly.</div>
+          </div>
+          <div class="notice info">
+            <div class="notice-icon">🔒</div>
+            <div>Your archive is private — only you can download it. This tool only reads <code>following.js</code> and <code>follower.js</code>, locally in your browser. No other file is opened or touched.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       STEP 1 — UPLOAD
+  ══════════════════════════════════════ -->
+  <section>
+    <div class="section-title">Step 1 — Upload Archive Files</div>
+
+    <p style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:16px;">
+      From your unzipped archive, find <span class="inline-code">data/following.js</span> and <span class="inline-code">data/follower.js</span> and drop them below — or click to browse.
+    </p>
+
+    <div class="upload-grid">
+      <div class="drop-zone" id="zone-following">
+        <input type="file" id="file-following" accept=".js" />
+        <span class="drop-icon">📤</span>
+        <div class="drop-label">
+          <strong>following.js</strong>
+          Accounts you follow
+        </div>
+        <div class="drop-status" id="status-following">No file loaded</div>
+      </div>
+
+      <div class="drop-zone" id="zone-follower">
+        <input type="file" id="file-follower" accept=".js" />
+        <span class="drop-icon">📥</span>
+        <div class="drop-label">
+          <strong>follower.js</strong>
+          Accounts that follow you
+        </div>
+        <div class="drop-status" id="status-follower">No file loaded</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       STEP 2 — ANALYSIS
+  ══════════════════════════════════════ -->
+  <section id="stats-section">
+    <div class="section-title">Step 2 — Analysis Results</div>
+
+    <div class="stats-grid">
+      <div class="stat-card h1">
+        <div class="stat-num" id="stat-following">—</div>
+        <div class="stat-label">Following</div>
+      </div>
+      <div class="stat-card h2">
+        <div class="stat-num" id="stat-followers">—</div>
+        <div class="stat-label">Followers</div>
+      </div>
+      <div class="stat-card h3">
+        <div class="stat-num" id="stat-nonfb">—</div>
+        <div class="stat-label">Not Following Back</div>
+      </div>
+    </div>
+
+    <p id="stat-pct" style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:14px;"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Account ID</th><th>Profile Link</th></tr>
+        </thead>
+        <tbody id="account-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       STEP 3 — CONFIG
+  ══════════════════════════════════════ -->
+  <section id="config-section">
+    <div class="section-title">Step 3 — Safety Caps &amp; Settings</div>
+
+    <div class="config-card">
+
+      <!-- Verified checkbox -->
+      <label class="checkbox-row">
+        <input type="checkbox" id="verified-check" />
+        <div class="custom-check"><span class="check-icon">✓</span></div>
+        <div class="check-text">
+          I have <strong>X Premium</strong> (blue checkmark / verified account)
+          <small>Sets slightly higher default caps (120/hr · 250/day) based on community reports. X policy is the same for ALL accounts — self-report only, no auto-detection.</small>
+        </div>
+      </label>
+
+      <!-- Cap inputs -->
+      <div class="config-row">
+        <div class="config-label">
+          Max unfollows/hour
+          <small>Script auto-pauses if hit, resumes next window</small>
+        </div>
+        <input type="number" id="cap-hour" value="100" min="10" max="500" />
+      </div>
+
+      <div class="config-row">
+        <div class="config-label">
+          Max unfollows/day
+          <small>Script stops &amp; saves progress if hit</small>
+        </div>
+        <input type="number" id="cap-day" value="200" min="10" max="1000" />
+      </div>
+
+      <!-- Exclude list -->
+      <div class="exclude-wrap">
+        <div class="exclude-label">
+          Exclude list — accounts to always keep following
+          <small>Paste account IDs you want to protect — one per line, comma-separated, or space-separated. These are filtered out before generating the script so they will never be unfollowed.</small>
+        </div>
+        <textarea
+          id="exclude-input"
+          placeholder="e.g.&#10;1234567890&#10;0987654321&#10;112233445566"
+          oninput="updateExcludeCount()"
+        ></textarea>
+        <div class="exclude-count" id="exclude-count"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       STEP 4 — DOWNLOAD
+  ══════════════════════════════════════ -->
+  <section id="download-section">
+    <div class="section-title">Step 4 — Download Your Personalized Script</div>
+
+    <div class="dl-grid">
+      <button class="dl-btn" onclick="downloadScript()">
+        ⬇ Download Unfollow Script (.js)
+      </button>
+      <button class="dl-pkg-btn" onclick="downloadPackageJson()">
+        📦 package.json
+      </button>
+      <div class="pkg-note">
+        Download <strong>both files</strong> — they work as a pair. Save them together in the same folder. Full setup guide below 👇
+      </div>
+    </div>
+
+    <!-- ── BEGINNER SETUP GUIDE ── -->
+    <div class="instructions">
+
+      <!-- ══ ONE-TIME INSTALL ══ -->
+      <strong style="color:var(--text);font-size:13px;">🛠 First time? Install the tools you need (one-time setup)</strong>
+      <br/><br/>
+
+      <div class="run-step">
+        <div class="run-step-num">A</div>
+        <div>
+          <strong style="color:var(--text);">Install Node.js</strong> — this is what actually runs the script.<br/>
+          Go to <a href="https://nodejs.org" target="_blank" rel="noopener" style="color:var(--accent2);">nodejs.org</a>, download the <strong>LTS version</strong> (the green button), and install it like any normal program. Restart your computer after.<br/>
+          <span style="color:var(--muted);font-size:11px;">✓ You only need to do this once ever. Works on Windows, Mac, and Linux.</span>
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">B</div>
+        <div>
+          <strong style="color:var(--text);">Install VS Code</strong> — the app you'll use to run the script.<br/>
+          Go to <a href="https://code.visualstudio.com" target="_blank" rel="noopener" style="color:var(--accent2);">code.visualstudio.com</a>, download and install it.<br/>
+          <span style="color:var(--muted);font-size:11px;">✓ Also one-time. If you already have it, skip this.</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:18px 0;"></div>
+
+      <!-- ══ FILES ══ -->
+      <strong style="color:var(--text);font-size:13px;">📁 Put the files in a folder</strong>
+      <br/><br/>
+
+      <div class="run-step">
+        <div class="run-step-num">1</div>
+        <div>
+          <strong style="color:var(--text);">Create a new empty folder on your Desktop.</strong><br/>
+          Pick your device below:<br/><br/>
+
+          <div class="os-tabs">
+            <div class="os-tab active" onclick="switchOS('folder','win')">Windows</div>
+            <div class="os-tab" onclick="switchOS('folder','mac')">Mac</div>
+          </div>
+
+          <div class="os-panel active" id="folder-win">
+            <div class="os-note" style="margin-top:8px;">
+              1. Go to your <strong>Desktop</strong> (minimise all windows).<br/>
+              2. <strong>Right-click</strong> on an empty space on the Desktop.<br/>
+              3. Hover over <strong>"New"</strong> in the menu that appears.<br/>
+              4. Click <strong>"Folder"</strong>.<br/>
+              5. A new folder appears — type <strong>x-unfollow</strong> and press Enter.<br/>
+              <span style="color:var(--muted);margin-top:6px;display:block;">✓ Done. You now have a folder called <code>x-unfollow</code> sitting on your Desktop.</span>
+            </div>
+          </div>
+
+          <div class="os-panel" id="folder-mac">
+            <div class="os-note" style="margin-top:8px;">
+              1. Go to your <strong>Desktop</strong> (click the Desktop or press <code>F11</code> / <code>Mission Control</code>).<br/>
+              2. <strong>Right-click</strong> (or two-finger tap on trackpad) on an empty space.<br/>
+              3. Click <strong>"New Folder"</strong>.<br/>
+              4. Type <strong>x-unfollow</strong> and press Enter.<br/>
+              <span style="color:var(--muted);margin-top:6px;display:block;">✓ Done. You now have a folder called <code>x-unfollow</code> sitting on your Desktop.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">2</div>
+        <div>
+          <strong style="color:var(--text);">Move both downloaded files into that folder.</strong><br/>
+          Go to your <strong>Downloads</strong> folder, find these two files:<br/>
+          <code>unfollow_nonfollowers_personalized.js</code> &nbsp;and&nbsp; <code>package.json</code><br/><br/>
+          Then drag and drop both of them into the <code>x-unfollow</code> folder you just created on your Desktop.<br/>
+          <span style="color:var(--muted);font-size:11px;margin-top:6px;display:block;">⚠️ Both files must be in the same folder — not in separate places, not left in Downloads.</span>
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">3</div>
+        <div>
+          <strong style="color:var(--text);">Open that folder in VS Code.</strong><br/>
+          1. Open <strong>VS Code</strong> (find it in your Start Menu on Windows, or Applications on Mac).<br/>
+          2. In the top menu, click <strong>File → Open Folder</strong>.<br/>
+          3. A file browser window opens — navigate to your <strong>Desktop</strong>, click the <code>x-unfollow</code> folder, then click <strong>"Select Folder"</strong> (Windows) or <strong>"Open"</strong> (Mac).<br/>
+          4. You should now see <code>unfollow_nonfollowers_personalized.js</code> and <code>package.json</code> listed in the left sidebar of VS Code.<br/>
+          <span style="color:var(--muted);font-size:11px;margin-top:6px;display:block;">💡 If VS Code asks "Do you trust the authors of the files in this folder?" — click <strong>Yes, I trust the authors</strong>.</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:18px 0;"></div>
+
+      <!-- ══ TERMINAL + npm install ══ -->
+      <strong style="color:var(--text);font-size:13px;">💻 Open the terminal &amp; install dependencies</strong>
+      <br/><br/>
+
+      <div class="run-step">
+        <div class="run-step-num">4</div>
+        <div>
+          In VS Code, go to the top menu: <strong>Terminal → New Terminal</strong>.<br/>
+          A panel opens at the bottom — that's your terminal. It's already pointed at your folder, no navigation needed.
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">5</div>
+        <div>
+          Type this and press <strong>Enter</strong>:<br/>
+          <div class="os-cmd">npm install<button class="copy-btn" onclick="copyCmd(this,'npm install')">Copy</button></div>
+          <span style="color:var(--muted);font-size:11px;">Takes 30–60 seconds. A <code>node_modules</code> folder appears — that's normal, don't touch it.</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:18px 0;"></div>
+
+      <!-- ══ KILL CHROME + DEBUG SESSION ══ -->
+      <strong style="color:var(--text);font-size:13px;">🌐 Kill Chrome &amp; open the debug session</strong>
+      <br/><br/>
+
+      <div class="kill-warn">
+        ⚠️ <strong>Important:</strong> The script only works with a special Chrome debug session — it <strong>cannot connect to your normal Chrome</strong>. You must fully close all regular Chrome windows first, then launch the debug session below. If any normal Chrome is still open in the background, the script will fail to connect.
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">6</div>
+        <div>
+          <strong style="color:var(--text);">Step 1 — Kill ALL Chrome processes.</strong><br/>
+          Close every Chrome window manually first, then run the kill command for your OS in the terminal:<br/><br/>
+
+          <!-- OS tabs for kill command -->
+          <div class="os-tabs">
+            <div class="os-tab active" onclick="switchOS('kill','win')">Windows</div>
+            <div class="os-tab" onclick="switchOS('kill','mac')">Mac</div>
+            <div class="os-tab" onclick="switchOS('kill','linux')">Linux</div>
+          </div>
+
+          <div class="os-panel active" id="kill-win">
+            <div class="os-cmd">taskkill /F /IM chrome.exe /T<button class="copy-btn" onclick="copyCmd(this,'taskkill /F /IM chrome.exe /T')">Copy</button></div>
+            <div class="os-note">Run this in the VS Code terminal (PowerShell). If it says "process not found" — Chrome was already closed, that's fine.</div>
+          </div>
+          <div class="os-panel" id="kill-mac">
+            <div class="os-cmd">pkill -a -i "Google Chrome"<button class="copy-btn" onclick="copyCmd(this,'pkill -a -i \"Google Chrome\"')">Copy</button></div>
+            <div class="os-note">Run this in the VS Code terminal. "No matching processes" means Chrome was already closed — that's fine.</div>
+          </div>
+          <div class="os-panel" id="kill-linux">
+            <div class="os-cmd">pkill -f chrome<button class="copy-btn" onclick="copyCmd(this,'pkill -f chrome')">Copy</button></div>
+            <div class="os-note">Run this in the VS Code terminal. No output = Chrome was already closed. That's fine.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">7</div>
+        <div>
+          <strong style="color:var(--text);">Step 2 — Launch Chrome in debug mode.</strong><br/>
+          This opens a <em>separate</em> Chrome session that the script can control. Pick your OS:<br/><br/>
+
+          <!-- OS tabs for launch command -->
+          <div class="os-tabs">
+            <div class="os-tab active" onclick="switchOS('launch','win')">Windows</div>
+            <div class="os-tab" onclick="switchOS('launch','mac')">Mac</div>
+            <div class="os-tab" onclick="switchOS('launch','linux')">Linux</div>
+          </div>
+
+          <div class="os-panel active" id="launch-win">
+            <div class="os-cmd">Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -ArgumentList "--remote-debugging-port=9222","--user-data-dir=C:\ChromeDebugSession"<button class="copy-btn" onclick="copyCmd(this,'Start-Process \"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" -ArgumentList \"--remote-debugging-port=9222\",\"--user-data-dir=C:\\ChromeDebugSession\"')">Copy</button></div>
+            <div class="os-note">Paste into the VS Code PowerShell terminal and press Enter. A new Chrome window will open — this is your debug session.</div>
+          </div>
+          <div class="os-panel" id="launch-mac">
+            <div class="os-cmd">/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222 --user-data-dir=/tmp/ChromeDebugSession &<button class="copy-btn" onclick="copyCmd(this,'/Applications/Google\\ Chrome.app/Contents/MacOS/Google\\ Chrome --remote-debugging-port=9222 --user-data-dir=/tmp/ChromeDebugSession &')">Copy</button></div>
+            <div class="os-note">Paste into the VS Code terminal (zsh/bash) and press Enter. A new Chrome window will open.</div>
+          </div>
+          <div class="os-panel" id="launch-linux">
+            <div class="os-cmd">google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/ChromeDebugSession &<button class="copy-btn" onclick="copyCmd(this,'google-chrome --remote-debugging-port=9222 --user-data-dir=/tmp/ChromeDebugSession &')">Copy</button></div>
+            <div class="os-note">If your Chrome binary is named differently (e.g. <code>chromium-browser</code>), replace <code>google-chrome</code> with that.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ LOGIN REMINDER ══ -->
+      <div class="login-reminder">
+        <div class="login-reminder-icon">🔑</div>
+        <div>
+          <strong>Before going back to the terminal — log in to X in that Chrome window.</strong><br/>
+          In the debug Chrome session that just opened, navigate to <strong>x.com</strong> and sign in to your account. Complete 2FA if prompted. Wait until you can fully see your feed and home timeline.<br/>
+          <span style="color:#ffb340;font-size:11px;margin-top:4px;display:block;">Do NOT run <code>npm start</code> until you're logged in. The script checks for a live X session — if it finds a login page, it will stop immediately.</span>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:18px 0;"></div>
+
+      <!-- ══ RUN ══ -->
+      <strong style="color:var(--text);font-size:13px;">🚀 Run the script</strong>
+      <br/><br/>
+
+      <div class="run-step">
+        <div class="run-step-num">9</div>
+        <div>
+          Switch back to <strong>VS Code</strong>. In the terminal at the bottom, type this and press Enter:<br/>
+          <div class="os-cmd">npm start<button class="copy-btn" onclick="copyCmd(this,'npm start')">Copy</button></div>
+          <span style="color:var(--muted);font-size:11px;">The script connects to the debug Chrome, finds your X session, and starts unfollowing accounts one by one — with randomised delays between each. You'll see live progress in the terminal.</span>
+        </div>
+      </div>
+
+      <div class="run-step">
+        <div class="run-step-num">10</div>
+        <div>
+          <strong style="color:var(--text);">To pause / stop:</strong> press <code>Ctrl + C</code> in the terminal. Progress is auto-saved after every single unfollow.<br/>
+          <strong style="color:var(--text);">To resume tomorrow:</strong> repeat steps 6 → 7 → login → 9. The script reads <code>unfollowed_log.json</code> and skips everyone already done.
+        </div>
+      </div>
+
+      <div style="background:rgba(62,255,200,.06);border:1px solid rgba(62,255,200,.2);border-radius:8px;padding:12px 14px;margin-top:14px;font-size:11px;color:#a0ffe0;line-height:1.8;">
+        💡 <strong>Script not connecting?</strong> The #1 cause: a normal Chrome window is still open in the background eating port 9222. Run the kill command (step 6) again, then relaunch the debug session (step 7) and log in again.<br/>
+        💡 <strong>On Mac with Apple Silicon?</strong> Chrome path is the same — the command above works for both Intel and M-chip Macs.
+      </div>
+
+    </div>
+  </section>
+
+</div><!-- /wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="footer-warn">
+      <strong>⚠️ FINAL REMINDER:</strong> X prohibits bulk/aggressive automation under its Platform Manipulation &amp; Spam Policy. Even scripts with delays risk account action blocks or suspensions if overused. Community safe max is ≤ 100–150/day. You set your own caps above — use them conservatively. <strong>I am not responsible for any account issues, restrictions, or suspensions.</strong>
+    </div>
+    <div class="footer-credits">
+      Built by <a href="https://x.com/mojeebeth" target="_blank">@mojeebeth</a> ·
+      <a href="https://mojeeb.xyz" target="_blank">mojeeb.xyz</a> ·
+      Files never leave your browser · No tracking · No data collection
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+// ── State ──────────────────────────────────────────────
+let parsedFollowing = [];
+let parsedFollowers = [];
+let nonFollowers    = [];
+
+// ── OS tab switching ───────────────────────────────────
+function switchOS(group, os) {
+  // Deactivate all tabs and panels in this group
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove('active'));
+  // Find the tab buttons inside the same run-step and deactivate
+  const panel = document.getElementById(`${group}-${os}`);
+  if (!panel) return;
+  const tabContainer = panel.closest('.run-step')?.querySelector('.os-tabs');
+  if (tabContainer) {
+    tabContainer.querySelectorAll('.os-tab').forEach(t => t.classList.remove('active'));
+    // Activate the clicked tab (find by matching os)
+    const allPanels = ['win','mac','linux'];
+    const idx = allPanels.indexOf(os);
+    const tabs = tabContainer.querySelectorAll('.os-tab');
+    if (tabs[idx]) tabs[idx].classList.add('active');
+  }
+  panel.classList.add('active');
+}
+
+// ── Copy to clipboard ──────────────────────────────────
+function copyCmd(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+
+let archiveOpen = false;
+function toggleArchive() {
+  archiveOpen = !archiveOpen;
+  document.getElementById('archive-header').classList.toggle('open', archiveOpen);
+  document.getElementById('archive-body').classList.toggle('open', archiveOpen);
+}
+// Open on first load so people see it
+toggleArchive();
+
+// ── Modal ──────────────────────────────────────────────
+function showModal(msg) {
+  document.getElementById('modal-msg').textContent = msg;
+  document.getElementById('error-modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('error-modal').classList.remove('show');
+}
+document.getElementById('error-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── Archive parser ─────────────────────────────────────
+// X archive files look like:
+//   window.YTD.following.part0 = [ { following: { accountId: "..." } }, ... ];
+function parseArchiveFile(text, key) {
+  const stripped = text.replace(/^[^=]+=\s*/, '').trim().replace(/;$/, '');
+  let arr;
+  try {
+    arr = JSON.parse(stripped);
+  } catch(e) {
+    throw new Error(
+      `Could not parse "${key}" file as JSON. Make sure you're uploading the correct file from your X archive's data/ folder (e.g. data/${key}.js — not tweets.js or account.js).`
+    );
+  }
+  if (!Array.isArray(arr)) {
+    throw new Error(
+      `Expected an array inside "${key}.js" but got ${typeof arr}. This may be the wrong file.`
+    );
+  }
+  const ids = arr.map(e => e?.[key]?.accountId).filter(Boolean);
+  if (ids.length === 0) {
+    throw new Error(
+      `Parsed "${key}.js" but found 0 account IDs. Double-check that you uploaded data/${key}.js from your X archive — not another file with a similar name.`
+    );
+  }
+  return ids;
+}
+
+// ── File reader ────────────────────────────────────────
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload  = e => resolve(e.target.result);
+    r.onerror = ()  => reject(new Error('FileReader failed — could not read the file.'));
+    r.readAsText(file);
+  });
+}
+
+// ── Shake zone ─────────────────────────────────────────
+function shakeZone(zoneEl) {
+  zoneEl.classList.remove('shake');
+  void zoneEl.offsetWidth; // force reflow to restart animation
+  zoneEl.classList.add('shake');
+  setTimeout(() => zoneEl.classList.remove('shake'), 600);
+}
+
+// ── Drop zone setup ────────────────────────────────────
+function setupDropZone(zoneId, inputId, statusId, key, onLoaded) {
+  const zone   = document.getElementById(zoneId);
+  const input  = document.getElementById(inputId);
+  const status = document.getElementById(statusId);
+
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', ()  => zone.classList.remove('drag-over'));
+
+  zone.addEventListener('drop', async e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) await handleFile(file, zone, status, key, onLoaded);
+  });
+
+  input.addEventListener('change', async () => {
+    if (input.files?.[0]) await handleFile(input.files[0], zone, status, key, onLoaded);
+    input.value = ''; // allow re-uploading the same file
+  });
+}
+
+async function handleFile(file, zone, status, key, onLoaded) {
+  // Quick sanity: must be a .js file
+  if (!file.name.endsWith('.js')) {
+    shakeZone(zone);
+    zone.classList.remove('loaded');
+    status.textContent = '✗ Must be a .js file';
+    status.className   = 'drop-status err';
+    showModal(
+      `You uploaded "${file.name}" — but this tool only accepts .js files from your X archive.\n\nLook inside the data/ folder of your unzipped archive for following.js and follower.js.`
+    );
+    return;
+  }
+
+  status.textContent = '⏳ Parsing...';
+  status.className   = 'drop-status';
+
+  try {
+    const text = await readFile(file);
+    const ids  = parseArchiveFile(text, key);
+
+    zone.classList.add('loaded');
+    zone.classList.remove('shake');
+    status.textContent = `✓ ${ids.length.toLocaleString()} entries loaded`;
+    status.className   = 'drop-status';
+    onLoaded(ids);
+
+  } catch(err) {
+    zone.classList.remove('loaded');
+    shakeZone(zone);
+    // Show first sentence in status, full message in modal
+    status.textContent = `✗ ${err.message.split('.')[0]}`;
+    status.className   = 'drop-status err';
+    showModal(err.message);
+  }
+}
+
+// ── Wire up both drop zones ────────────────────────────
+setupDropZone('zone-following', 'file-following', 'status-following', 'following', ids => {
+  parsedFollowing = ids;
+  compute();
+});
+setupDropZone('zone-follower', 'file-follower', 'status-follower', 'follower', ids => {
+  parsedFollowers = ids;
+  compute();
+});
+
+// ── Compute & render ───────────────────────────────────
+function compute() {
+  if (!parsedFollowing.length || !parsedFollowers.length) return;
+
+  const followerSet = new Set(parsedFollowers);
+  nonFollowers = parsedFollowing.filter(id => !followerSet.has(id));
+
+  document.getElementById('stat-following').textContent = parsedFollowing.length.toLocaleString();
+  document.getElementById('stat-followers').textContent = parsedFollowers.length.toLocaleString();
+  document.getElementById('stat-nonfb').textContent     = nonFollowers.length.toLocaleString();
+
+  const pct = parsedFollowing.length
+    ? ((nonFollowers.length / parsedFollowing.length) * 100).toFixed(1)
+    : 0;
+  document.getElementById('stat-pct').textContent =
+    `${pct}% of accounts you follow don't follow you back.`;
+
+  // Render table — cap at 500 rows for perf; all IDs still go into the script
+  const tbody = document.getElementById('account-table-body');
+  tbody.innerHTML = '';
+  const showMax = Math.min(nonFollowers.length, 500);
+
+  for (let i = 0; i < showMax; i++) {
+    const id = nonFollowers[i];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${id}</td>
+      <td><a href="https://x.com/i/user/${id}" target="_blank" rel="noopener">view profile →</a></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  if (nonFollowers.length > 500) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="3" style="font-size:11px;padding:12px 14px;color:var(--muted);">
+      … and ${(nonFollowers.length - 500).toLocaleString()} more — all included in the downloaded script.</td>`;
+    tbody.appendChild(tr);
+  }
+
+  // Reveal downstream sections
+  document.getElementById('stats-section').style.display    = 'block';
+  document.getElementById('config-section').style.display   = 'block';
+  document.getElementById('download-section').style.display = 'block';
+
+  // Update exclude count in case it was already filled
+  updateExcludeCount();
+}
+
+// ── Verified checkbox ──────────────────────────────────
+document.getElementById('verified-check').addEventListener('change', function() {
+  document.getElementById('cap-hour').value = this.checked ? 120 : 100;
+  document.getElementById('cap-day').value  = this.checked ? 250 : 200;
+});
+
+// ── Exclude list ───────────────────────────────────────
+function getExcludeSet() {
+  const raw = document.getElementById('exclude-input').value;
+  return new Set(
+    raw.split(/[\n,\s]+/).map(s => s.trim()).filter(Boolean)
+  );
+}
+
+function updateExcludeCount() {
+  const set = getExcludeSet();
+  const el  = document.getElementById('exclude-count');
+  if (set.size === 0) { el.innerHTML = ''; return; }
+
+  const matched = nonFollowers.length
+    ? [...set].filter(id => nonFollowers.includes(id)).length
+    : 0;
+
+  el.innerHTML =
+    `<em>${set.size}</em> ID${set.size !== 1 ? 's' : ''} in exclude list` +
+    (nonFollowers.length ? ` · <em>${matched}</em> match non-followers and will be skipped` : '');
+}
+
+function getEffectiveQueue() {
+  const excludes = getExcludeSet();
+  return nonFollowers.filter(id => !excludes.has(id));
+}
+
+// ── Downloads ──────────────────────────────────────────
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadScript() {
+  const queue = getEffectiveQueue();
+  if (!queue.length) {
+    showModal(
+      'No accounts in the queue. Either upload both archive files first, or check that your exclude list isn\'t covering every non-follower.'
+    );
+    return;
+  }
+  const capHour    = parseInt(document.getElementById('cap-hour').value, 10) || 100;
+  const capDay     = parseInt(document.getElementById('cap-day').value,  10) || 200;
+  const isVerified = document.getElementById('verified-check').checked;
+  const blob = new Blob([buildScript(queue, capHour, capDay, isVerified)], { type: 'text/javascript' });
+  triggerDownload(blob, 'unfollow_nonfollowers_personalized.js');
+}
+
+function downloadPackageJson() {
+  const pkg = {
+    name: "x-unfollow-script",
+    version: "1.0.0",
+    description: "X/Twitter unfollow non-followers — generated by @mojeebeth's tool (mojeeb.xyz)",
+    type: "module",
+    scripts: {
+      start: "node unfollow_nonfollowers_personalized.js"
+    },
+    dependencies: {
+      puppeteer: "^22.0.0"
+    }
+  };
+  const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+  triggerDownload(blob, 'package.json');
+}
+
+// ════════════════════════════════════════════════════════
+//  SCRIPT BUILDER
+//  Mirrors the user's original script exactly, with:
+//   - hardcoded allNonFollowers array (no file reading)
+//   - MAX_UNFOLLOWS_PER_HOUR / MAX_UNFOLLOWS_PER_DAY caps
+//   - actionHistory tracking for cap enforcement
+//   - all original logic: shuffle, batch rest, hover/click/confirm, progress save, Chrome retries
+// ════════════════════════════════════════════════════════
+function buildScript(ids, capHour, capDay, isVerified) {
+  const idsJson      = JSON.stringify(ids, null, 2);
+  const verifiedNote = isVerified
+    ? 'X Premium (verified) — slightly higher caps applied (community-reported leniency; X policy is same for all accounts).'
+    : 'Standard account — conservative caps applied.';
+  const generated    = new Date().toUTCString();
+
+  return `// ================================================================
+//  X/Twitter — Unfollow Non-Followers (Node.js / Puppeteer)
+//  Generated by @mojeebeth's X Unfollow Tool — mojeeb.xyz
+//
+//  QUICK START:
+//  1. Place this file + the downloaded package.json in the same folder
+//  2. In that folder run: npm install
+//  3. Kill Chrome:
+//       taskkill /F /IM chrome.exe /T
+//  4. Launch Chrome with debug port:
+//       Start-Process "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" ^
+//         -ArgumentList "--remote-debugging-port=9222","--user-data-dir=C:\\ChromeDebugSession"
+//  5. Log in to x.com + complete 2FA
+//  6. Run: npm start
+// ================================================================
+
+// ──────────────────────────────────────────────────────────────
+//  SAFETY & X RULES (March 2026)
+// ──────────────────────────────────────────────────────────────
+// X has NO official unfollow limit (unlike the 400 follows/day rule), but
+// mass/aggressive/automated unfollowing violates the Platform Manipulation &
+// Spam Policy (follow-churn, bulk actions). The same rules apply to verified
+// (X Premium) and non-verified accounts alike.
+//
+// Community safe practice: 50–150 unfollows/day max, 25–30s+ delays.
+// Temp blocks (24–72h), visibility restrictions, or suspension are possible.
+//
+// ${verifiedNote}
+// Caps enforced: ${capHour}/hour · ${capDay}/day — edit freely below. Use slowly!
+//
+// Generated : ${generated}
+// Queue size: ${ids.length.toLocaleString()} accounts
+// Source    : Files parsed locally — they never left your browser.
+// ──────────────────────────────────────────────────────────────
+
+import puppeteer from "puppeteer";
+import { writeFileSync, existsSync, readFileSync } from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// ──────────────────────────────────────────────
+//  SAFETY CAPS — edit these freely
+// ──────────────────────────────────────────────
+const MAX_UNFOLLOWS_PER_HOUR = ${capHour};
+const MAX_UNFOLLOWS_PER_DAY  = ${capDay};
+
+// ──────────────────────────────────────────────
+//  CONFIG
+// ──────────────────────────────────────────────
+const PROGRESS_FILE  = path.join(__dirname, "unfollowed_log.json");
+const MIN_DELAY      = 12_000;   // ms between unfollows (min)
+const MAX_DELAY      = 25_000;   // ms between unfollows (max)
+const BATCH_SIZE     = 50;       // unfollows before a long batch rest
+const BATCH_REST     = 120_000;  // ms to rest between batches (2 min)
+const DEBUGGING_PORT = 9222;
+
+// ──────────────────────────────────────────────
+//  NON-FOLLOWERS — ${ids.length.toLocaleString()} accounts queued
+//  Computed from your archive. Files never left your browser.
+// ──────────────────────────────────────────────
+const allNonFollowers = ${idsJson};
+
+// ──────────────────────────────────────────────
+
+const wait = ms => new Promise(res => setTimeout(res, ms));
+
+const randomDelay = () => {
+  const ms   = Math.floor(Math.random() * (MAX_DELAY - MIN_DELAY + 1)) + MIN_DELAY;
+  const secs = (ms / 1000).toFixed(1);
+  process.stdout.write(\`   ⏳ Next unfollow in \${secs}s...\\r\`);
+  return new Promise(res => setTimeout(res, ms));
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function loadProgress() {
+  if (existsSync(PROGRESS_FILE)) {
+    return new Set(JSON.parse(readFileSync(PROGRESS_FILE, "utf8")));
+  }
+  return new Set();
+}
+
+function saveProgress(done) {
+  writeFileSync(PROGRESS_FILE, JSON.stringify([...done], null, 2));
+}
+
+// ── Core unfollow function ──────────────────────────────────────
+async function unfollowUser(page, userId) {
+  await page.goto(
+    \`https://x.com/i/user/\${userId}\`,
+    { waitUntil: "domcontentloaded", timeout: 30000 }
+  );
+  await wait(3000);
+
+  // Step 1: Find the "Following" button via Puppeteer element handle
+  // (NOT page.evaluate click — we need a real handle for hover + click)
+  const btnHandle = await page.evaluateHandle(() => {
+    const allButtons = Array.from(document.querySelectorAll("button"));
+
+    // Match by visible text first
+    const byText = allButtons.find(btn => btn.innerText?.trim() === "Following");
+    if (byText) return byText;
+
+    // Fallback: match by aria-label
+    const byAria = allButtons.find(btn =>
+      btn.getAttribute("aria-label")?.includes("Following @")
+    );
+    if (byAria) return byAria;
+
+    return null;
+  });
+
+  const btn = btnHandle.asElement();
+  if (!btn) {
+    const btnTexts = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("button"))
+        .map(b => b.innerText?.trim())
+        .filter(Boolean)
+        .slice(0, 12)
+        .join(" | ")
+    );
+    return { success: false, reason: \`Following button not found. Page buttons: [\${btnTexts}]\` };
+  }
+
+  // Step 2: Hover (makes X show "Unfollow" state), then click
+  await btn.hover();
+  await wait(800);
+  await btn.click();
+
+  // Step 3: Wait for confirm dialog — this is the key to reliability
+  try {
+    await page.waitForSelector(
+      '[data-testid="confirmationSheetConfirm"]',
+      { timeout: 5000 }
+    );
+    await wait(500 + Math.floor(Math.random() * 500)); // human-like pause
+    await page.click('[data-testid="confirmationSheetConfirm"]');
+    await wait(1000);
+    return { success: true, confirmed: true };
+
+  } catch {
+    // No confirm dialog — check if we're still on "Following" (click missed) or "Follow" (success)
+    const nowFollowing = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("button"))
+        .some(btn => btn.innerText?.trim() === "Following")
+    );
+
+    if (nowFollowing) {
+      return { success: false, reason: "click did not register — still Following" };
+    }
+
+    // Button is now "Follow" — unfollow succeeded without a confirm dialog
+    return { success: true, confirmed: false };
+  }
+}
+
+// ── Main ────────────────────────────────────────────────────────
+async function run() {
+  const alreadyDone = loadProgress();
+  const remaining   = allNonFollowers.filter(id => !alreadyDone.has(id));
+
+  if (remaining.length === 0) {
+    console.log("✅ All done! Every account in the queue has been unfollowed.");
+    console.log(\`   (\${alreadyDone.size} total logged in unfollowed_log.json)\`);
+    return;
+  }
+
+  if (alreadyDone.size > 0) {
+    console.log(\`📋 Resuming — \${alreadyDone.size} already done, \${remaining.length} remaining.\\n\`);
+  }
+
+  const queue = shuffle(remaining);
+  console.log(\`🔀 Queue randomised — \${queue.length} to unfollow.\`);
+  console.log(\`🛡  Safety caps: \${MAX_UNFOLLOWS_PER_HOUR}/hour · \${MAX_UNFOLLOWS_PER_DAY}/day\\n\`);
+  console.log(\`🔗 Connecting to Chrome on port \${DEBUGGING_PORT}...\`);
+
+  // In-memory action history for rate tracking (resets each script run — intentional)
+  const actionHistory = []; // { timestamp: number, userId: string }
+
+  let browser;
+  for (let attempt = 1; attempt <= 15; attempt++) {
+    try {
+      browser = await puppeteer.connect({
+        browserURL: \`http://127.0.0.1:\${DEBUGGING_PORT}\`,
+        defaultViewport: null,
+      });
+      console.log("✅ Connected!\\n");
+      break;
+    } catch (err) {
+      if (attempt === 15) {
+        console.error("\\n❌ Could not connect to Chrome after 30 seconds. Steps to fix:");
+        console.error("   1. taskkill /F /IM chrome.exe /T");
+        console.error('   2. Start-Process "C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe" -ArgumentList "--remote-debugging-port=9222","--user-data-dir=C:\\\\ChromeDebugSession"');
+        console.error("   3. Log in to x.com → npm start");
+        process.exit(1);
+      }
+      process.stdout.write(\`\\r   Waiting for Chrome... (\${attempt * 2}s)\`);
+      await wait(2000);
+    }
+  }
+
+  const pages = await browser.pages();
+  let page = pages.find(p => p.url().includes("x.com") || p.url().includes("twitter.com"));
+
+  if (!page) {
+    page = await browser.newPage();
+    await page.goto("https://x.com", { waitUntil: "networkidle2" });
+    await wait(3000);
+  }
+
+  if (page.url().includes("/login") || page.url().includes("/i/flow")) {
+    console.error("❌ Not logged in. Log in to x.com first, then run npm start again.");
+    process.exit(1);
+  }
+
+  console.log("✅ X session found!\\n");
+  console.log("🚀 Starting unfollow process...");
+  console.log(\`   Delay: \${MIN_DELAY / 1000}–\${MAX_DELAY / 1000}s random | Batch rest: \${BATCH_REST / 1000}s every \${BATCH_SIZE} unfollows\`);
+  console.log("   Progress auto-saved after every successful unfollow.\\n");
+
+  let successCount = 0;
+  let failCount    = 0;
+  let batchCount   = 0;
+
+  for (let i = 0; i < queue.length; i++) {
+    const userId = queue[i];
+
+    // ── HOURLY CAP ────────────────────────────────────────────
+    const now        = Date.now();
+    const hourAgo    = now - 3_600_000;
+    const recentHour = actionHistory.filter(a => a.timestamp > hourAgo);
+
+    if (recentHour.length >= MAX_UNFOLLOWS_PER_HOUR) {
+      const oldest  = [...recentHour].sort((a, b) => a.timestamp - b.timestamp)[0];
+      const waitMs  = Math.max((oldest.timestamp + 3_600_000 + 10_000) - now, 0);
+      const waitMin = Math.ceil(waitMs / 60_000);
+      console.log(\`\\n⏸️  Hourly cap (\${recentHour.length}/\${MAX_UNFOLLOWS_PER_HOUR}) reached. Pausing ~\${waitMin} min...\`);
+      await wait(waitMs);
+      console.log("▶️  Resuming after hourly pause...\\n");
+    }
+
+    // ── DAILY CAP ─────────────────────────────────────────────
+    const dayStart   = new Date(Date.now()).setHours(0, 0, 0, 0);
+    const todayCount = actionHistory.filter(a => a.timestamp >= dayStart).length;
+
+    if (todayCount >= MAX_UNFOLLOWS_PER_DAY) {
+      console.log(\`\\n🛑 Daily cap (\${todayCount}/\${MAX_UNFOLLOWS_PER_DAY}) reached. Stopping — progress saved. Resume tomorrow.\`);
+      break;
+    }
+
+    // ── UNFOLLOW ──────────────────────────────────────────────
+    try {
+      const result = await unfollowUser(page, userId);
+
+      if (!result.success) {
+        console.log(\`⏭️  [\${i + 1}/\${queue.length}] Skipped \${userId} — \${result.reason}\`);
+        failCount++;
+        // Skips are NOT added to alreadyDone — they will be retried on next run
+      } else {
+        alreadyDone.add(userId);
+        saveProgress(alreadyDone);
+        actionHistory.push({ timestamp: Date.now(), userId });
+        successCount++;
+        batchCount++;
+        const note = result.confirmed ? "✔ confirmed" : "✔ no dialog needed";
+        console.log(\`✅ [\${successCount}/\${queue.length}] Unfollowed \${userId}  (\${note})\`);
+      }
+
+    } catch (err) {
+      failCount++;
+      console.warn(\`⚠️  [\${i + 1}/\${queue.length}] Error on \${userId}: \${err.message}\`);
+    }
+
+    // Batch rest
+    if (batchCount > 0 && batchCount % BATCH_SIZE === 0 && i < queue.length - 1) {
+      console.log(\`\\n⏸️  \${batchCount} done — resting \${BATCH_REST / 1000}s to ease rate limits...\`);
+      await wait(BATCH_REST);
+      console.log("▶️  Resuming...\\n");
+    } else if (i < queue.length - 1) {
+      await randomDelay();
+    }
+  }
+
+  console.log("\\n" + "═".repeat(54));
+  console.log(\`🏁 Done!  Unfollowed: \${successCount}  |  Skipped/Failed: \${failCount}\`);
+  console.log(\`📄 Progress log: unfollowed_log.json\`);
+  console.log("═".repeat(54));
+
+  await browser.disconnect();
+}
+
+run().catch(err => {
+  console.error("Fatal error:", err);
+  process.exit(1);
+});
+`;
+}
+</script>
+</body>
+</html>
