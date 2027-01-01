@@ -516,6 +516,9 @@
 
   .footer-credits { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: center; }
   .footer-credits a { color: var(--accent); text-decoration: none; }
+  .footer-badge { display: flex; justify-content: center; margin-top: 14px; }
+  .footer-badge a { display: block; line-height: 0; }
+  .footer-badge img { display: block; height: 28px; width: auto; }
 
   .inline-code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-family: var(--mono); font-size: 11px; color: var(--accent2); }
 </style>
@@ -991,6 +994,13 @@
       Built by <a href="https://x.com/mojeebeth" target="_blank">@mojeebeth</a> ·
       <a href="https://mojeeb.xyz" target="_blank">mojeeb.xyz</a> ·
       Files never leave your browser · No tracking · No data collection
+    </div>
+    <!-- Xunfollow's Arcapush listing. The badge is an SVG drawn by arcapush.com (dark version). The image loads
+         with no referrer, so Arcapush learns nothing about the visitor; the link keeps its referrer for clicks. -->
+    <div class="footer-badge">
+      <a href="https://arcapush.com/startup/developer-tools/xunfollow" target="_blank" rel="noopener">
+        <img src="https://arcapush.com/badge/product/xunfollow?theme=dark" alt="Xunfollow on Arcapush" height="28" loading="lazy" referrerpolicy="no-referrer" />
+      </a>
     </div>
   </div>
 </footer>
